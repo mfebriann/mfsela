@@ -111,7 +111,7 @@
 .ad-review-row:last-of-type{margin-top:8px}
 .ad-profile-photo{display:flex;align-items:center;gap:14px;margin-bottom:23px}
 .ad-profile-photo .ad-avatar{width:80px;height:80px;font-size:32px}
-.ad-auth{display:grid;grid-template-columns:1fr 1fr;min-height:100dvh}
+.ad-auth{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:100dvh}
 .ad-auth-image{height:100%;position:absolute;inset:0;width:50%;object-position:center}
 .ad-auth-body{grid-column:2;min-width:0;padding:42px 30px;display:grid;place-items:center}
 .ad-auth-inner{width:min(100%,410px)}
@@ -131,6 +131,25 @@
  .ad-table th,.ad-table td{padding-inline:8px}
  .ad-panel{padding:19px}
  .ad-columns{gap:16px}
+}
+@media (min-width:761px) and (max-height:660px){
+ .ad-auth-body{padding-block:clamp(12px,3dvh,20px)}
+ .ad-auth-inner .ad-brand{margin-bottom:clamp(14px,4dvh,25px)}
+ .ad-auth-inner h1{font-size:clamp(34px,7dvh,44px);margin-bottom:16px}
+ .ad-auth-inner .ad-description{margin:-4px 0 12px}
+ .ad-auth .ad-field{margin-bottom:11px}
+ .ad-auth-options{margin:4px 0 14px}
+}
+@media (min-width:761px) and (max-height:470px){
+ .ad-auth-body{padding-block:8px;padding-inline:24px}
+ .ad-auth-inner .ad-brand{margin-bottom:8px}
+ .ad-auth-inner .ad-brand>span{font-size:26px}
+ .ad-auth-inner .ad-brand>small{margin-top:4px}
+ .ad-auth-inner h1{margin-bottom:10px}
+ .ad-auth-inner .ad-description{margin:0 0 8px}
+ .ad-auth .ad-field{margin-bottom:7px}
+ .ad-auth .ad-field input:not([type=checkbox]){min-height:40px;padding-block:7px}
+ .ad-auth-options{margin:2px 0 8px}
 }
 @media(max-width:760px){
  .admin h1{font-size:37px}.admin h2{font-size:28px}
