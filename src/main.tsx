@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Admin } from './admin'
+import { catalogRevisionKey } from './api'
 import { Catalog, Detail, Wishlist } from './catalog'
 import { Cart, Checkout, Field, Payment, PaymentConfirmation, RemoveDialog } from './checkout'
 import { Guide, Home, Story } from './editorial'
@@ -141,6 +142,7 @@ function App() {
   const [removal,setRemoval] = useState<Item|null>(null)
   const [toast,setToast] = useState('')
   const toastTimer = useRef(0)
+  const catalogLoaded = useRef(false)
   const runLoadingView = location.pathname==='/koleksi' && new URLSearchParams(location.search).get('uji')==='memuat'
   const scrollHomeRequest = location.pathname===storefrontHome && location.state?.scrollHome ? location.key : null
   const clearOverlay = () => setOverlay(null)
@@ -151,17 +153,37 @@ function App() {
   },[runLoadingView,navigate])
   useEffect(()=>{
     const controller = new AbortController()
-    const delay = window.setTimeout(()=>setStatus('loading'),750)
-    fetch('/api/catalog',{signal:controller.signal,cache:'no-cache'}).then(response=>{
+    const delay = catalogLoaded.current ? undefined : window.setTimeout(()=>setStatus('loading'),750)
+    fetch('/api/catalog',{signal:controller.signal,cache:'no-store'}).then(response=>{
       if(!response.ok) throw new Error('Gagal memuat koleksi')
       return response.json() as Promise<{products:Product[];settings:ShopSettings}>
-    }).then(data=>{setProducts(data.products);setSettings(data.settings);setStatus('ready');setInitialLoad(false)}).catch(()=>{if(!controller.signal.aborted){setStatus('error');setInitialLoad(false)}}).finally(()=>clearTimeout(delay))
+    }).then(data=>{
+      if(controller.signal.aborted) return
+      catalogLoaded.current=true
+      setProducts(data.products)
+      setSettings(data.settings)
+      setStatus('ready')
+      setInitialLoad(false)
+    }).catch(()=>{
+      if(!controller.signal.aborted&&!catalogLoaded.current){setStatus('error');setInitialLoad(false)}
+    }).finally(()=>clearTimeout(delay))
     return ()=>{clearTimeout(delay);controller.abort()}
   },[retry])
   useEffect(()=>{
     const refresh=()=>setRetry(n=>n+1)
+    const onVisible=()=>{if(document.visibilityState==='visible') refresh()}
+    const onRestore=(event:PageTransitionEvent)=>{if(event.persisted) refresh()}
+    const onCatalogChange=(event:StorageEvent)=>{if(event.key===catalogRevisionKey) refresh()}
     window.addEventListener('focus',refresh)
-    return ()=>window.removeEventListener('focus',refresh)
+    window.addEventListener('pageshow',onRestore)
+    window.addEventListener('storage',onCatalogChange)
+    document.addEventListener('visibilitychange',onVisible)
+    return ()=>{
+      window.removeEventListener('focus',refresh)
+      window.removeEventListener('pageshow',onRestore)
+      window.removeEventListener('storage',onCatalogChange)
+      document.removeEventListener('visibilitychange',onVisible)
+    }
   },[])
   useEffect(()=>save('mfsela-wishlist',wishlist),[wishlist])
   useEffect(()=>save('mfsela-cart',cart),[cart])
