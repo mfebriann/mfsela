@@ -1,14 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Admin } from './admin'
 import { Catalog, Detail, Wishlist } from './catalog'
 import { Cart, Checkout, Field, Payment, PaymentConfirmation, RemoveDialog } from './checkout'
 import { Guide, Home, Story } from './editorial'
-import { money, photo, productUrl, readCart, readWishlist, save, shipping, slug, soldOut, type Item, type Product } from './model'
+import { defaultSettings, money, productPhoto, productUrl, readCart, readWishlist, save, shipping, slug, soldOut, type Item, type Product, type ShopSettings } from './model'
 import { Store, useShop } from './store'
 import { Close, Dialog, Disclosure, Icon, Message } from './ui'
-import catalogData from '../data/Produk.json?raw'
-import catalogUrl from '../data/Produk.json?url'
 import './style.css'
 
 const nav = [['Koleksi','/koleksi'],['Cerita Kami','/cerita-kami'],['Panduan Aroma','/panduan-aroma'],['Kontak','/kontak']]
@@ -46,7 +45,7 @@ function Search({close}: {close:()=>void}) {
       <div aria-live="polite">
         {!term && results.length > 0 && <h4 className="search-recommendations">Rekomendasi</h4>}
         {results.map(p=><Link className="search-result" to={productUrl(p)} key={p.i} onClick={close}>
-          <img src={photo(p.i)} alt=""/><div>{p.name}<small>{p.notes}</small></div><span>{money(p.prices[0])}</span>
+          <img src={productPhoto(p)} alt=""/><div>{p.name}<small>{p.notes}</small></div><span>{money(p.prices[0])}</span>
         </Link>)}
         {term && results.length === 0 && <Message title="Aroma belum ditemukan">Coba nama bahan atau kata yang lebih singkat.</Message>}
       </div>
@@ -65,25 +64,28 @@ function Account() {
   </section>
 }
 function Contact() {
-  const {notify} = useShop()
-  return <section className="narrow page contact"><h2>Hubungi Kami</h2><p>Senin–Jumat, 09.00–17.00 WIB</p>
+  const {notify,settings} = useShop()
+  return <section className="narrow page contact"><h2>Hubungi Kami</h2><p>{settings.hours}</p>{settings.email&&<a className="under" href={'mailto:'+settings.email}>{settings.email}</a>}
     <form onSubmit={e=>{e.preventDefault();e.currentTarget.reset();notify('Terima kasih atas pesanmu.')}}>
       <Field label="Nama" autoComplete="name"/><Field label="Email" type="email" autoComplete="email"/><label className="field">Pesan<textarea required rows={5}/></label><button className="solid">Kirim pesan</button>
     </form>
   </section>
 }
 function Help() {
-  return <section className="narrow page help"><h2>Bantuan</h2><Disclosure title="Berapa ongkirnya?">{shipping}</Disclosure><Disclosure title="Bagaimana jika pesanan rusak?">Hubungi kami jika pesananmu tiba dalam kondisi rusak.</Disclosure><Link className="under" to="/kontak">Hubungi Kami</Link></section>
+  const {settings}=useShop()
+  return <section className="narrow page help"><h2>Bantuan</h2><Disclosure title="Berapa ongkirnya?">{shipping(settings)}</Disclosure><Disclosure title="Bagaimana jika pesanan rusak?">Hubungi kami jika pesananmu tiba dalam kondisi rusak.</Disclosure><Link className="under" to="/kontak">Hubungi Kami</Link></section>
 }
 function Missing() {
   return <Message title="404 · Halaman tidak ditemukan" to="/" action="Beranda →">Kembali ke beranda untuk melanjutkan.</Message>
 }
-function ProductRoute() {
+function ProductRoute({status}:{status:string}) {
   const {slug:productSlug} = useParams()
   const [query] = useSearchParams()
   const {products} = useShop()
   const p = products.find(item=>slug(item)===productSlug)
   const size = p?.sizes.findIndex(value=>value.replace(' ','')===query.get('ukuran')) ?? -1
+  if(!p&&status==='loading') return <section className="wrap page loading" aria-busy="true"><h2>Memuat produk...</h2></section>
+  if(!p&&status==='error') return <Message title="Produk gagal dimuat">Periksa koneksi lalu muat ulang halaman.</Message>
   return p ? <Detail key={p.i+':'+size} p={p} initialSize={Math.max(0,size)}/> : <Missing/>
 }
 
@@ -128,8 +130,10 @@ type Overlay = 'search'|'cart'|'menu'|null
 function App() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [products,setProducts] = useState<Product[]>(()=>JSON.parse(catalogData) as Product[])
-  const [status,setStatus] = useState('ready')
+  const [products,setProducts] = useState<Product[]>([])
+  const [settings,setSettings] = useState(defaultSettings)
+  const [status,setStatus] = useState('pending')
+  const [initialLoad,setInitialLoad] = useState(true)
   const [retry,setRetry] = useState(0)
   const [wishlist,setWishlist] = useState(readWishlist)
   const [cart,setCart] = useState(readCart)
@@ -147,13 +151,18 @@ function App() {
   },[runLoadingView,navigate])
   useEffect(()=>{
     const controller = new AbortController()
-    const delay = window.setTimeout(()=>setStatus('loading'),120)
-    fetch(catalogUrl,{signal:controller.signal,cache:'no-cache'}).then(response=>{
+    const delay = window.setTimeout(()=>setStatus('loading'),750)
+    fetch('/api/catalog',{signal:controller.signal,cache:'no-cache'}).then(response=>{
       if(!response.ok) throw new Error('Gagal memuat koleksi')
-      return response.json() as Promise<Product[]>
-    }).then(data=>{setProducts(data);setStatus('ready')}).catch(()=>{if(!controller.signal.aborted)setStatus('error')}).finally(()=>clearTimeout(delay))
+      return response.json() as Promise<{products:Product[];settings:ShopSettings}>
+    }).then(data=>{setProducts(data.products);setSettings(data.settings);setStatus('ready');setInitialLoad(false)}).catch(()=>{if(!controller.signal.aborted){setStatus('error');setInitialLoad(false)}}).finally(()=>clearTimeout(delay))
     return ()=>{clearTimeout(delay);controller.abort()}
   },[retry])
+  useEffect(()=>{
+    const refresh=()=>setRetry(n=>n+1)
+    window.addEventListener('focus',refresh)
+    return ()=>window.removeEventListener('focus',refresh)
+  },[])
   useEffect(()=>save('mfsela-wishlist',wishlist),[wishlist])
   useEffect(()=>save('mfsela-cart',cart),[cart])
   useEffect(()=>{
@@ -182,12 +191,14 @@ function App() {
   function add(p:Product,size:number) {
     if(soldOut(p,size)) return
     const item={id:p.i,size,qty:1}
+    if((cart.find(row=>same(row,item))?.qty??0)>=(p.stock?.[size]??Infinity)){notify('Jumlah di keranjang sudah mencapai stok.');return}
     setCart(items=>items.some(row=>same(row,item))?items.map(row=>same(row,item)?{...row,qty:row.qty+1}:row):[...items,item])
     setOverlay('cart')
     notify(p.name+' ditambahkan ke keranjang')
   }
   function quantity(item:Item,delta:number) {
     if(item.qty===1 && delta<0) setRemoval(item)
+    else if(delta>0 && item.qty>=(products.find(p=>p.i===item.id)?.stock?.[item.size]??Infinity)) notify('Jumlah di keranjang sudah mencapai stok.')
     else setCart(items=>items.map(row=>same(row,item)?{...row,qty:Math.max(1,row.qty+delta)}:row))
   }
   function finish(purchased:Item[]) {
@@ -200,8 +211,8 @@ function App() {
   const count=cart.reduce((sum,item)=>sum+item.qty,0)
   const home=location.pathname==='/'
   const retryLoad=()=>setRetry(n=>n+1)
-  return <Store.Provider value={{products,wishlist,cart,subtotal,toggle:id=>setWishlist(before=>before.includes(id)?before.filter(value=>value!==id):[...before,id]),add,quantity,remove:setRemoval,finish,notify}}>
-    <SiteHeader><Link className="announcement" to="/bantuan">Gratis ongkir reguler mulai Rp500.000　 →</Link>
+  return <Store.Provider value={{products,settings,reload:retryLoad,wishlist,cart,subtotal,toggle:id=>setWishlist(before=>before.includes(id)?before.filter(value=>value!==id):[...before,id]),add,quantity,remove:setRemoval,finish,notify}}>
+    <SiteHeader>{settings.showAnnouncement&&settings.announcement&&<Link className="announcement" to="/bantuan">{settings.announcement}　 →</Link>}
       <div className="navbar">
         <button className="icon menu-toggle" aria-label="Buka menu" onClick={()=>setOverlay('menu')}><Icon name="menu"/></button>
         <Link className="logo" to="/">MFSÉLA</Link>
@@ -215,10 +226,10 @@ function App() {
       </div>
     </SiteHeader>
     <main>
-      <Routes>
+      {initialLoad&&!runLoadingView&&!(location.pathname==='/koleksi'&&status==='loading')?<div className="store-initial-load" role="status" aria-label="Memuat toko"/>:<Routes>
         <Route path="/" element={<Home paused={overlay!==null || removal!==null}/>}/>
         <Route path="/koleksi" element={<Catalog status={runLoadingView?'loading':status} retry={retryLoad}/>}/>
-        <Route path="/produk/:slug" element={<ProductRoute/>}/>
+        <Route path="/produk/:slug" element={<ProductRoute status={status}/>}/>
         <Route path="/panduan-aroma" element={<Guide/>}/>
         <Route path="/cerita-kami" element={<Story/>}/>
         <Route path="/wishlist" element={<Wishlist/>}/>
@@ -229,11 +240,11 @@ function App() {
         <Route path="/akun" element={<Account/>}/>
         <Route path="/kontak" element={<Contact/>}/>
         <Route path="/bantuan" element={<Help/>}/>
-        <Route path="/privasi" element={<Message title="Privasi & ketentuan" extra="privacy">Situs ini menyimpan Wishlist dan keranjang di peramban. Data formulir tidak dikirim. Harga, klaim produk, promo dan ulasan hanya contoh.</Message>}/>
+        <Route path="/privasi" element={<Message title="Privasi & ketentuan" extra="privacy">Situs ini menyimpan Wishlist dan keranjang di peramban. Formulir checkout menyimpan informasi penerima pada layanan toko untuk pesanan simulasi. Pembayaran QRIS hanya untuk demo.</Message>}/>
         <Route path="*" element={<Missing/>}/>
-      </Routes>
+      </Routes>}
     </main>
-    <Footer home={home}/>
+    {!initialLoad&&<Footer home={home}/>}
     {overlay==='search' && <Search close={clearOverlay}/>}
     {overlay==='cart' && <Dialog type="drawer" label="Keranjang" close={clearOverlay}><Cart drawer close={clearOverlay}/><Toast text={toast}/></Dialog>}
     {overlay==='menu' && <Dialog type="menu-panel" label="Menu" close={clearOverlay}><div className="dialog-title"><Link className="logo" to="/" onClick={clearOverlay}>MFSÉLA</Link><Close onClick={clearOverlay} focus/></div><nav>{[...nav,['Akun Saya','/akun']].map(([label,path])=><NavLink key={path} to={path} onClick={clearOverlay}>{label}</NavLink>)}</nav></Dialog>}
@@ -241,4 +252,4 @@ function App() {
     {overlay!=='cart' && <Toast text={toast}/>}
   </Store.Provider>
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><App/></BrowserRouter>)
+createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes><Route path="/admin/*" element={<Admin/>}/><Route path="*" element={<App/>}/></Routes></BrowserRouter>)

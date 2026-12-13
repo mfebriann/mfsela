@@ -1,10 +1,13 @@
 import { useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { money, photo, productUrl, regularShipping, type Item } from './model'
+import { api } from './api'
+import { money, productPhoto, productUrl, regularShipping, type Item } from './model'
 import { useShop } from './store'
 import { Close, Dialog, Message } from './ui'
 
 interface DemoPayment {
+  id: string
+  key: string
   total: number
   items: Item[]
 }
@@ -16,10 +19,12 @@ export function Rows({summary=false}: {summary?:boolean}) {
   const {products,cart,quantity,remove} = useShop()
   return <div className="cart-rows">{cart.map(item=>{
     const p = products.find(product=>product.i===item.id)
-    if (!p) return null
+    if (!p || !p.sizes[item.size]) return <article className="cart-row" key={item.id+':'+item.size}>
+      <span/><div>Produk ini sudah tidak tersedia.{!summary&&<div><button className="under" onClick={()=>remove(item)}>Hapus</button></div>}</div>
+    </article>
     const size = p.sizes[item.size]
     return <article className="cart-row" key={item.id+':'+item.size}>
-      <Link to={productUrl(p)} tabIndex={summary?-1:undefined}><img src={photo(p.i)} alt={p.name}/></Link>
+      <Link to={productUrl(p)} tabIndex={summary?-1:undefined}><img src={productPhoto(p)} alt={p.name}/></Link>
       <div><strong>{p.name}</strong><div>{size}{summary?' × '+item.qty:''}</div>
         {!summary && <div className="quantity">
           <button aria-label={'Kurangi '+p.name+' '+size} onClick={()=>quantity(item,-1)}>−</button><span>{item.qty}</span><button aria-label={'Tambah '+p.name+' '+size} onClick={()=>quantity(item,1)}>+</button><button className="under" aria-label={'Hapus '+p.name+' '+size} onClick={()=>remove(item)}>Hapus</button>
@@ -29,12 +34,12 @@ export function Rows({summary=false}: {summary?:boolean}) {
   })}</div>
 }
 export function Cart({drawer=false,close}: {drawer?:boolean;close?:()=>void}) {
-  const {cart,subtotal} = useShop()
+  const {cart,subtotal,settings} = useShop()
   if(!drawer && !cart.length) return <Message title="Keranjang masih kosong">Mulai dengan satu aroma atau coba Discovery Set.</Message>
   return <section className={drawer?'cart-panel':'narrow page cart-page'}>
     <div className="cart-title"><h2>Keranjang</h2>{close && <Close onClick={close} focus/>}</div>
-    {cart.length ? <><Rows/><p className="shipping-note">{subtotal>=500000?'Kamu mendapat gratis ongkir reguler.':'Tambah '+money(500000-subtotal)+' untuk gratis ongkir reguler.'}</p>
-    <div className="shipping-meter" aria-hidden="true"><span style={{width:Math.min(100, subtotal/5000)+'%'}}/></div>
+    {cart.length ? <><Rows/><p className="shipping-note">{subtotal>=settings.free?'Kamu mendapat gratis ongkir reguler.':'Tambah '+money(settings.free-subtotal)+' untuk gratis ongkir reguler.'}</p>
+    <div className="shipping-meter" aria-hidden="true"><span style={{width:(settings.free?Math.min(100,subtotal/settings.free*100):100)+'%'}}/></div>
     <div className="total"><span>Subtotal</span><span>{money(subtotal)}</span></div>
     <Link className="solid full" to="/checkout" onClick={close}>Lanjut ke checkout →</Link>
     <div className="cart-links"><Link className="under" to="/keranjang" onClick={close}>Lihat keranjang</Link><Link className="under" to="/koleksi" onClick={close}>Lanjut belanja</Link></div></>
@@ -49,24 +54,54 @@ export function RemoveDialog({item,cancel,confirm}: {item:Item;cancel:()=>void;c
   </Dialog>
 }
 export function Checkout() {
-  const {cart,subtotal} = useShop()
+  const {cart,subtotal,settings,reload} = useShop()
   const navigate = useNavigate()
   const [express,setExpress] = useState(false)
   const [promo,setPromo] = useState('')
   const [promoResult,setPromoResult] = useState<'valid'|'invalid'|null>(null)
-  const discount = promoResult==='valid' ? Math.round(subtotal*.1) : 0
-  const delivery = express ? 40000 : regularShipping(subtotal)
+  const [promoDiscount,setPromoDiscount] = useState(0)
+  const [promoError,setPromoError] = useState('')
+  const [orderError,setOrderError] = useState('')
+  const [busy,setBusy] = useState(false)
+  const [checkingPromo,setCheckingPromo] = useState(false)
+  const discount = promoResult==='valid' ? promoDiscount : 0
+  const service = express?'express':'regular'
+  const delivery = express ? settings.express : regularShipping(subtotal,settings)
   const total = subtotal-discount+delivery
   if(!cart.length) return <Message title="Keranjang masih kosong">Mulai dengan satu aroma atau coba Discovery Set.</Message>
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    navigate('/pembayaran',{state:{total,items:cart} satisfies DemoPayment})
+    if(busy||checkingPromo) return
+    const recipient=Object.fromEntries(new FormData(e.currentTarget))
+    setBusy(true)
+    setOrderError('')
+    try {
+      const payment=await api<{id:string;key:string;total:number}>('checkout/order',{items:cart,service,promo:promoResult==='valid'?promo:'',expectedTotal:total,recipient})
+      navigate('/pembayaran',{state:{...payment,items:cart} satisfies DemoPayment})
+    } catch(error) {
+      setOrderError(error instanceof Error?error.message:'Pesanan gagal dibuat.')
+      if(promoResult==='valid') setPromoResult(null)
+      reload()
+    } finally {setBusy(false)}
   }
-  function applyPromo() {
+  async function applyPromo() {
+    if(busy||checkingPromo) return
     if(promoResult==='valid') {
       setPromo('')
       setPromoResult(null)
-    } else setPromoResult(promo.trim().toUpperCase()==='SELA10'?'valid':'invalid')
+      return
+    }
+    setCheckingPromo(true)
+    setPromoError('')
+    try {
+      const quote=await api<{discount:number}>('checkout/quote',{items:cart,service,promo})
+      if(!promo.trim()) throw new Error('Masukkan kode promo.')
+      setPromoDiscount(quote.discount)
+      setPromoResult('valid')
+    } catch(error) {
+      setPromoResult('invalid')
+      setPromoError(error instanceof Error?error.message.replace(/\.$/,''):'Kode promo tidak valid')
+    } finally {setCheckingPromo(false)}
   }
   return <section className="wrap page checkout"><h2>Pengiriman</h2>
     <form className="split" onSubmit={submit}>
@@ -81,33 +116,45 @@ export function Checkout() {
       </div>
       <section className="order-summary"><h3>Ringkasan pesanan</h3><Rows summary/>
         <label className="field promo-label" htmlFor="promo">Kode promo</label>
-        <div className="promo-input"><input id="promo" value={promo} readOnly={promoResult==='valid'} onChange={e=>{setPromo(e.target.value);setPromoResult(null)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();applyPromo()}}}/><button className="solid" type="button" onClick={applyPromo}>{promoResult==='valid'?'Hapus':'Terapkan'}</button></div>
-        {promoResult && <p className={'promo-result '+promoResult} role="status">{promoResult==='valid'?'Promo berhasil diterapkan':'Kode promo tidak valid'}</p>}
+        <div className="promo-input"><input id="promo" value={promo} readOnly={promoResult==='valid'||checkingPromo||busy} onChange={e=>{setPromo(e.target.value);setPromoResult(null)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();applyPromo()}}}/><button className="solid" type="button" disabled={checkingPromo||busy} onClick={applyPromo}>{promoResult==='valid'?'Hapus':'Terapkan'}</button></div>
+        {promoResult && <p className={'promo-result '+promoResult} role="status">{promoResult==='valid'?'Promo berhasil diterapkan':promoError}</p>}
         <dl><div><dt>Subtotal</dt><dd>{money(subtotal)}</dd></div>
-        {discount>0 && <div className="valid"><dt>Diskon 10%</dt><dd>−{money(discount)}</dd></div>}
+        {discount>0 && <div className="valid"><dt>Diskon {promo.trim().toUpperCase()}</dt><dd>−{money(discount)}</dd></div>}
         <div><dt>Pengiriman</dt><dd>{delivery?money(delivery):'Gratis'}</dd></div></dl>
         <div className="total"><span>Total</span><span>{money(total)}</span></div>
-        <button className="solid full" type="submit">Buat pesanan →</button>
+        {orderError&&<p className="promo-result invalid" role="alert">{orderError}</p>}
+        <button className="solid full" type="submit" disabled={busy||checkingPromo}>{busy?'Membuat pesanan…':'Buat pesanan →'}</button>
       </section>
     </form>
   </section>
 }
 
 export function Payment() {
-  const {finish} = useShop()
+  const {finish,reload} = useShop()
   const {state} = useLocation()
   const navigate = useNavigate()
   const confirmed = useRef(false)
+  const [statusError,setStatusError]=useState('')
+  const [checking,setChecking]=useState(false)
   const payment = state as DemoPayment | null
-  if(!payment || !Array.isArray(payment.items) || !payment.items.length || !Number.isSafeInteger(payment.total) || payment.total<=0) {
+  if(!payment || typeof payment.id!=='string' || typeof payment.key!=='string' || !Array.isArray(payment.items) || !payment.items.length || !Number.isSafeInteger(payment.total) || payment.total<0) {
     return <Navigate to="/checkout" replace/>
   }
-  const {total,items} = payment
-  function checkStatus() {
+  const {total,items,id,key} = payment
+  async function checkStatus() {
     if(confirmed.current) return
     confirmed.current = true
-    finish(items)
-    navigate('/pesanan-berhasil',{replace:true,state:{paidTotal:total}})
+    setChecking(true)
+    setStatusError('')
+    try {
+      const order=await api<{id:string;total:number}>('checkout/simulate',{id,key})
+      finish(items)
+      reload()
+      navigate('/pesanan-berhasil',{replace:true,state:{paidTotal:order.total,id:order.id}})
+    } catch(error) {
+      confirmed.current=false
+      setStatusError(error instanceof Error?error.message:'Status pembayaran gagal diperiksa.')
+    } finally {setChecking(false)}
   }
   return <section className="narrow page payment">
     <h1>Pembayaran QRIS</h1>
@@ -117,7 +164,8 @@ export function Payment() {
       <img className="payment-qr" src="/qris-simulasi.png" alt="Kode QR contoh yang tidak dapat digunakan untuk membayar" width={180} height={180}/>
       <p className="payment-status">Menunggu pembayaran</p>
       <p>Kode QR ini hanya untuk simulasi. Untuk menyelesaikan demo, tekan tombol di bawah.</p>
-      <button className="solid full" type="button" onClick={checkStatus}>Cek status pembayaran</button>
+      {statusError&&<p className="promo-result invalid" role="alert">{statusError} <Link className="under" to="/checkout">Kembali ke checkout</Link></p>}
+      <button className="solid full" type="button" disabled={checking} onClick={checkStatus}>{checking?'Memeriksa…':'Cek status pembayaran'}</button>
     </div>
   </section>
 }
@@ -125,9 +173,9 @@ export function Payment() {
 export function PaymentConfirmation() {
   const {state} = useLocation()
   const total = state?.paidTotal
-  if(typeof total!=='number' || !Number.isSafeInteger(total) || total<=0) return <Navigate to="/checkout" replace/>
+  if(typeof total!=='number' || !Number.isSafeInteger(total) || total<0) return <Navigate to="/checkout" replace/>
   return <Message title="Pesanan berhasil dibuat" action="Lanjut belanja →">
     <strong>Lunas (simulasi) · {money(total)}</strong><br/>
-    Terima kasih telah memilih MFSÉLA.
+    {state.id&&<>Nomor pesanan #{state.id}<br/></>}Terima kasih telah memilih MFSÉLA.
   </Message>
 }

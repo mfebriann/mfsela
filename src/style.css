@@ -372,3 +372,5 @@ details>div{padding-bottom:16px}
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .spray{display:none}
 }
+.review .review-reply{border-left:1px solid var(--line);padding-left:14px;margin-top:12px}
+.store-initial-load{min-height:100svh}

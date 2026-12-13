@@ -1,10 +1,12 @@
 import { createContext, useContext } from 'react'
-import type { Item, Product } from './model'
+import type { Item, Product, ShopSettings } from './model'
 
 export interface Shop {
   products: Product[]
   wishlist: number[]
   cart: Item[]
+  settings: ShopSettings
+  reload: () => void
   subtotal: number
   toggle: (id: number) => void
   add: (p: Product, size: number) => void

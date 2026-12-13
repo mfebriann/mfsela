@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { families, money, photo, productUrl } from './model'
+import { families, money, photo, productPhoto, productUrl } from './model'
 import { useShop } from './store'
 import { Cards } from './catalog'
 import { Icon } from './ui'
@@ -16,14 +16,16 @@ function Hero({paused}:{paused:boolean}) {
   const [interacting,setInteracting] = useState(false)
   const gesture = useRef<{id:number;x:number;y:number}|null>(null)
   const swiped = useRef(false)
-  const slides = [{p:products[0],image:7,title:<>Senja<br/><em>di Jawa</em></>,action:'Jelajahi Senja →'},
-    {p:products[6],image:6,title:<>Discovery<br/><em>Set</em></>,action:'Coba tiga aroma →'},
-    {p:products[1],image:1,title:<>Embun</>,action:'Jelajahi Embun →'}]
+  const candidates = [{p:products.find(p=>p.i===0),image:7,title:<>Senja<br/><em>di Jawa</em></>,action:'Jelajahi Senja →'},
+    {p:products.find(p=>p.i===6),image:6,title:<>Discovery<br/><em>Set</em></>,action:'Coba tiga aroma →'},
+    {p:products.find(p=>p.i===1),image:1,title:<>Embun</>,action:'Jelajahi Embun →'}]
+  const slides = candidates.flatMap(item=>item.p?[{...item,p:item.p}]:[])
   const slideCount = slides.length
+  const activeSlide = slideCount ? slide%slideCount : 0
   const suspended = paused || held || focused || interacting
 
   useEffect(()=>{
-    if(suspended) return
+    if(suspended||slideCount<2) return
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let timer: number | undefined
     function schedule() {
@@ -74,7 +76,8 @@ function Hero({paused}:{paused:boolean}) {
     moveSlide(x<0?1:-1)
   }
 
-  const current = slides[slide]
+  const current = slides[activeSlide]
+  if(!current) return null
   return (
     <section className="hero" aria-label="Koleksi pilihan"
       onPointerLeave={event=>{
@@ -91,10 +94,10 @@ function Hero({paused}:{paused:boolean}) {
         event.preventDefault()
         event.stopPropagation()
       }}>
-      <div className="hero-media" aria-hidden="true">{slides.map((s,i)=><img key={s.image} src={photo(s.image)} alt="" className={slide===i?'active':''}/>)}</div>
-      <div className="hero-copy" key={slide}><div className="eyebrow">EAU DE PARFUM　/　0{slide+1}</div><h1>{current.title}</h1><Link className="solid light" to={productUrl(current.p)}>{current.action}</Link></div>
+      <div className="hero-media" aria-hidden="true">{slides.map((s,i)=><img key={s.image} src={s.image===7?photo(7):productPhoto(s.p)} alt="" className={activeSlide===i?'active':''}/>)}</div>
+      <div className="hero-copy" key={activeSlide}><div className="eyebrow">EAU DE PARFUM　/　0{activeSlide+1}</div><h1>{current.title}</h1><Link className="solid light" to={productUrl(current.p)}>{current.action}</Link></div>
       <div className="hero-controls">
-        <button className="eyebrow" aria-pressed={held} aria-label="Jeda putar otomatis" title={held?'Lanjutkan putar otomatis':'Jeda putar otomatis'} onClick={()=>setHeld(value=>!value)}>0{slide+1} <i/> 0{slideCount}</button>
+        <button className="eyebrow" aria-pressed={held} aria-label="Jeda putar otomatis" title={held?'Lanjutkan putar otomatis':'Jeda putar otomatis'} onClick={()=>setHeld(value=>!value)}>0{activeSlide+1} <i/> 0{slideCount}</button>
         <div><button className="icon" aria-label="Slide sebelumnya" onClick={()=>moveSlide(-1)}><Icon name="left"/></button><button className="icon" aria-label="Slide berikutnya" onClick={()=>moveSlide(1)}><Icon name="right"/></button></div>
       </div>
     </section>
@@ -103,12 +106,14 @@ function Hero({paused}:{paused:boolean}) {
 
 export function Home({paused}:{paused:boolean}) {
   const {products} = useShop()
+  const discovery=products.find(p=>p.i===6)
+  const senja=products.find(p=>p.i===0)
   return <>
     <Hero paused={paused}/>
     <section className="wrap best" data-spray="left"><div className="section-title"><h2>Paling diminati</h2><Link className="under" to="/koleksi">Lihat semua →</Link></div><Cards products={products.slice(0,3)} featured/></section>
-    <section className="wrap split discovery" data-spray="right"><Link className="zoom" to={productUrl(products[6])}><img src={photo(6)} alt="Discovery Set"/></Link><div><div className="eyebrow">03 AROMA　/　02 ML</div><h2>Discovery <em>Set</em></h2><p>Kenali Senja, Embun, dan Laras di kulitmu sendiri sebelum memilih botol penuh.</p><Link className="solid" to={productUrl(products[6])}>Coba tiga aroma · {money(products[6].prices[0])} →</Link></div></section>
+    {discovery&&<section className="wrap split discovery" data-spray="right"><Link className="zoom" to={productUrl(discovery)}><img src={productPhoto(discovery)} alt="Discovery Set"/></Link><div><div className="eyebrow">03 AROMA　/　02 ML</div><h2>Discovery <em>Set</em></h2><p>Kenali Senja, Embun, dan Laras di kulitmu sendiri sebelum memilih botol penuh.</p><Link className="solid" to={productUrl(discovery)}>Coba tiga aroma · {money(discovery.prices[0])} →</Link></div></section>}
     <section className="home-guide" data-spray="left"><div className="eyebrow">PANDUAN AROMA</div><h2>Aroma apa yang kamu sukai?</h2><Link className="under" to="/panduan-aroma">Temukan pilihanmu →</Link></section>
-    <section className="wrap quote" data-spray="right"><blockquote>“{products[0].ulasan[0][2]}”</blockquote><p>Rani · Senja　<Link className="under" to={productUrl(products[0])+'#ulasan'}>Baca ulasan</Link></p></section>
+    {senja?.ulasan[0]&&<section className="wrap quote" data-spray="right"><blockquote>“{senja.ulasan[0][2]}”</blockquote><p>Rani · Senja　<Link className="under" to={productUrl(senja)+'#ulasan'}>Baca ulasan</Link></p></section>}
     <section className="wrap split home-story" data-spray="left"><div><h2>Dari tanah Jawa</h2><p>Melati di halaman, kayu yang hangat, dan udara setelah hujan.</p><Link className="under" to="/cerita-kami">Cerita Kami →</Link></div><img src={photo(8)} alt="Lanskap Jawa"/></section>
     <Spray paused={paused}/>
   </>
