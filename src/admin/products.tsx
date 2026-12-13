@@ -37,13 +37,13 @@ export function Products({data,reload}:{data:Data;reload:()=>Promise<void>}) {
           <td className="ad-product-cell">{product.images[0]&&<img src={product.images[0]} alt=""/>}<span>{product.name}</span></td>
           <td>{variant.sku}</td><td>{variant.size}</td><td>{money(variant.price)}</td><td>{variant.stock} unit</td>
           <td><Pill tone={statusTone(label)}>{label}</Pill></td>
-          <td className="ad-row-actions"><Link aria-label={'Edit '+product.name} className="ad-icon" to={productRoute(product.i)}><Pencil size={17}/></Link>
+          <td className="ad-row-actions"><div className="ad-row-controls"><Link aria-label={'Edit '+product.name} className="ad-icon" to={productRoute(product.i)}><Pencil size={17}/></Link>
             <details className="ad-menu-pop"><summary aria-label={'Opsi '+product.name} className="ad-icon"><MoreHorizontal size={17}/></summary>
               <div className="ad-popover">{product.variants.map(v=><Link key={v.sku} to={productRoute(product.i)+'/stok?sku='+encodeURIComponent(v.sku)}>Kelola stok {v.size}</Link>)}
                 {product.status==='active'&&<button type="button" disabled={action.busy} onClick={()=>void action.run(async()=>{await api('admin/product',{...product,id:product.i,status:'inactive'});await reload()},'Produk dinonaktifkan.')}>Nonaktifkan</button>}
               </div>
             </details>
-          </td>
+          </div></td>
         </tr>
       })}</tbody>
     </table>

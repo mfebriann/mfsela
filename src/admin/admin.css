@@ -67,11 +67,9 @@
 .ad-product-cell img,.ad-item-line img{width:70px;height:55px;display:inline-block;vertical-align:middle;flex:none}
 .ad-product-cell img{margin-right:14px}
 .ad-product-cell span{font:24px/1.2 var(--serif);vertical-align:middle}
-.ad-row-actions{white-space:nowrap!important}
-.ad-row-actions a,.ad-row-actions details{display:inline-block;vertical-align:middle}
-.ad-row-actions a{display:inline-grid}
-.ad-row-actions summary{list-style:none;cursor:pointer}
-.ad-row-actions summary::-webkit-details-marker{display:none}
+.ad-row-controls{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.ad-menu-pop>summary{list-style:none;cursor:pointer}
+.ad-menu-pop>summary::-webkit-details-marker{display:none}
 .ad-item-line{display:inline-flex;align-items:center;gap:14px;min-width:0}
 .ad-panel> .ad-item-line{margin-bottom:19px}
 .ad-kv{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--ad-line);padding:16px 0}
@@ -190,7 +188,8 @@
  .ad-records .ad-pill{justify-self:end}
  .ad-products tr{display:flex;align-items:center;flex-wrap:wrap;gap:7px 11px}
  .ad-product-cell{width:100%;padding-bottom:4px!important}
- .ad-products td:last-child .ad-popover{left:0;right:auto}
+ .ad-products .ad-row-actions{width:100%}
+ .ad-row-actions .ad-popover{left:0;right:auto}
  .ad-variant-head{display:none}
  .ad-variant{grid-template-columns:1fr 1fr;gap:7px;padding:10px 0}
  .ad-variant .ad-field>span{position:static;clip-path:none;font-size:12px}

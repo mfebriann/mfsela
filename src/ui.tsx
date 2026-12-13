@@ -26,7 +26,7 @@ export function Message({ title, children, to='/koleksi', action='Jelajahi kolek
   return <section className={'message ' + extra}><h1>{title}</h1><p>{children}</p>{onClick ? <button className="solid" onClick={onClick}>{action}</button> : <Link className="solid" to={to}>{action}</Link>}</section>
 }
 export function Disclosure({ title, children }: {title:string; children:ReactNode}) {
-  return <details><summary>{title}</summary><div>{children}</div></details>
+  return <details className="disclosure"><summary>{title}</summary><div>{children}</div></details>
 }
 export function Dialog({ type, label, close, children }: {type:string; label:string; close:()=>void; children:ReactNode}) {
   const ref = useRef<HTMLDialogElement>(null)
