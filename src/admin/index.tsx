@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BarChart3, Bell, Box, ChevronDown, LogOut, Menu, Pencil, Settings2, ShoppingCart, Star, Tag, UserRound, UsersRound, X } from 'lucide-react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
+import { storefrontHome } from '../model'
 import { asError, AuthScreen, Avatar, Notice, useAction } from './components'
 import { Customers, Dashboard, OrderDetail, Orders, ProfilePage, PromoEditor, Reviews, Settings } from './operations'
 import { ProductEditor, Products, Stock } from './products'
@@ -37,6 +38,10 @@ export function Admin() {
     if(next.authenticated) setData(await api<Data>('admin/data'))
     else setData(undefined)
   }
+  useEffect(()=>{
+    document.title='Admin MFSÉLA'
+    return ()=>{document.title='MFSÉLA'}
+  },[])
   useEffect(()=>{void reload().catch(reason=>setError(asError(reason)))},[])
   useEffect(()=>{
     setMenu(false)
@@ -87,7 +92,7 @@ export function Admin() {
             {popover==='notifications'&&<div className="ad-popover"><Link to="/admin/produk" onClick={()=>setPopover(null)}>{low} produk perlu diisi ulang</Link><Link to="/admin/pesanan" onClick={()=>setPopover(null)}>{fresh} pesanan baru</Link></div>}
           </div>
           <div className="ad-top-pop"><button className="ad-profile-button" aria-label="Menu profil" aria-expanded={popover==='profile'} onClick={()=>setPopover(popover==='profile'?null:'profile')}><Avatar name={profile.name} src={profile.avatar}/><span>{profile.name}</span><ChevronDown size={13}/></button>
-            {popover==='profile'&&<div className="ad-popover"><Link to="/admin/profil" onClick={()=>setPopover(null)}><Pencil size={14}/> Profil</Link><Link to="/">Lihat toko</Link><button onClick={logout} disabled={action.busy}>Keluar</button></div>}
+            {popover==='profile'&&<div className="ad-popover"><Link to="/admin/profil" onClick={()=>setPopover(null)}><Pencil size={14}/> Profil</Link><Link to={storefrontHome}>Lihat toko</Link><button onClick={logout} disabled={action.busy}>Keluar</button></div>}
           </div>
         </div>
       </header>

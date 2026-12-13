@@ -47,3 +47,5 @@ Aplikasi menyimpan data lokal di `.mfsela/`. Untuk menjalankan pengujian dengan 
 Di hosting Sites privat, gunakan email akun ChatGPT pemilik Site untuk membuat akun admin. Pemulihan kata sandi memeriksa identitas pemilik melalui sesi ChatGPT. Katalog, pesanan, dan pengaturan tersimpan di D1. Foto tersimpan di R2. `npm run build:worker` menghasilkan Worker di `dist/server/index.js`. Deploy memerlukan binding `DB` dan `BUCKET` serta migrasi di `drizzle/`.
 
 Pembelian menggunakan QRIS simulasi. Saat konfirmasi, pesanan tercatat dan stok berkurang. Ringkasan penjualan di admin mencerminkan pesanan simulasi tersebut.
+
+Untuk preview privat yang dibuka langsung di admin, jalankan `VITE_MFSELA_ADMIN_PREVIEW=true npm run build:worker`. Alamat utama masuk ke `/admin`, dan beranda toko tersedia di `/toko`.

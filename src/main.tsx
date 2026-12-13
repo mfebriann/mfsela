@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Admin } from './admin'
 import { Catalog, Detail, Wishlist } from './catalog'
 import { Cart, Checkout, Field, Payment, PaymentConfirmation, RemoveDialog } from './checkout'
 import { Guide, Home, Story } from './editorial'
-import { defaultSettings, money, productPhoto, productUrl, readCart, readWishlist, save, shipping, slug, soldOut, type Item, type Product, type ShopSettings } from './model'
+import { adminPreview, defaultSettings, money, productPhoto, productUrl, readCart, readWishlist, save, shipping, slug, soldOut, storefrontHome, type Item, type Product, type ShopSettings } from './model'
 import { Store, useShop } from './store'
 import { Close, Dialog, Disclosure, Icon, Message } from './ui'
 import './style.css'
@@ -20,9 +20,9 @@ const footer = [
 
 function Footer({home}: {home:boolean}) {
   return <footer data-spray={home?'right':undefined}><div className="wrap">
-    <Link className="logo" to="/">MFSÉLA</Link><p>Aroma yang tinggal dalam ingatan.</p>
+    <Link className="logo" to={storefrontHome}>MFSÉLA</Link><p>Aroma yang tinggal dalam ingatan.</p>
     <div className="footer-grid">{footer.map(([name,links])=><div key={name}><div className="eyebrow">{name}</div>{links.map(([label,url])=><Link key={url} to={url}>{label}</Link>)}</div>)}</div>
-    <div className="footer-bottom"><span>© 2026 MFSÉLA</span><Link to="/" state={{scrollHome:true}}>Kembali ke beranda ↑</Link></div>
+    <div className="footer-bottom"><span>© 2026 MFSÉLA</span><Link to={storefrontHome} state={{scrollHome:true}}>Kembali ke beranda ↑</Link></div>
   </div></footer>
 }
 const searchSuggestions = ['Melati','Segar','Kayu','Vanila']
@@ -76,7 +76,7 @@ function Help() {
   return <section className="narrow page help"><h2>Bantuan</h2><Disclosure title="Berapa ongkirnya?">{shipping(settings)}</Disclosure><Disclosure title="Bagaimana jika pesanan rusak?">Hubungi kami jika pesananmu tiba dalam kondisi rusak.</Disclosure><Link className="under" to="/kontak">Hubungi Kami</Link></section>
 }
 function Missing() {
-  return <Message title="404 · Halaman tidak ditemukan" to="/" action="Beranda →">Kembali ke beranda untuk melanjutkan.</Message>
+  return <Message title="404 · Halaman tidak ditemukan" to={storefrontHome} action="Beranda →">Kembali ke beranda untuk melanjutkan.</Message>
 }
 function ProductRoute({status}:{status:string}) {
   const {slug:productSlug} = useParams()
@@ -142,7 +142,7 @@ function App() {
   const [toast,setToast] = useState('')
   const toastTimer = useRef(0)
   const runLoadingView = location.pathname==='/koleksi' && new URLSearchParams(location.search).get('uji')==='memuat'
-  const scrollHomeRequest = location.pathname==='/' && location.state?.scrollHome ? location.key : null
+  const scrollHomeRequest = location.pathname===storefrontHome && location.state?.scrollHome ? location.key : null
   const clearOverlay = () => setOverlay(null)
   useEffect(()=>{
     if(!runLoadingView) return
@@ -209,13 +209,13 @@ function App() {
   }
   const subtotal=cart.reduce((sum,row)=>sum+(products.find(p=>p.i===row.id)?.prices[row.size]??0)*row.qty,0)
   const count=cart.reduce((sum,item)=>sum+item.qty,0)
-  const home=location.pathname==='/'
+  const home=location.pathname===storefrontHome
   const retryLoad=()=>setRetry(n=>n+1)
   return <Store.Provider value={{products,settings,reload:retryLoad,wishlist,cart,subtotal,toggle:id=>setWishlist(before=>before.includes(id)?before.filter(value=>value!==id):[...before,id]),add,quantity,remove:setRemoval,finish,notify}}>
     <SiteHeader>{settings.showAnnouncement&&settings.announcement&&<Link className="announcement" to="/bantuan">{settings.announcement}　 →</Link>}
       <div className="navbar">
         <button className="icon menu-toggle" aria-label="Buka menu" onClick={()=>setOverlay('menu')}><Icon name="menu"/></button>
-        <Link className="logo" to="/">MFSÉLA</Link>
+        <Link className="logo" to={storefrontHome}>MFSÉLA</Link>
         <nav aria-label="Navigasi utama">{nav.map(([label,path])=><NavLink key={path} to={path}>{label}</NavLink>)}</nav>
         <div className="nav-icons">
           <button className="icon" aria-label="Cari" onClick={()=>setOverlay('search')}><Icon name="search"/></button>
@@ -227,7 +227,7 @@ function App() {
     </SiteHeader>
     <main>
       {initialLoad&&!runLoadingView&&!(location.pathname==='/koleksi'&&status==='loading')?<div className="store-initial-load" role="status" aria-label="Memuat toko"/>:<Routes>
-        <Route path="/" element={<Home paused={overlay!==null || removal!==null}/>}/>
+        <Route path={storefrontHome} element={<Home paused={overlay!==null || removal!==null}/>}/>
         <Route path="/koleksi" element={<Catalog status={runLoadingView?'loading':status} retry={retryLoad}/>}/>
         <Route path="/produk/:slug" element={<ProductRoute status={status}/>}/>
         <Route path="/panduan-aroma" element={<Guide/>}/>
@@ -247,9 +247,9 @@ function App() {
     {!initialLoad&&<Footer home={home}/>}
     {overlay==='search' && <Search close={clearOverlay}/>}
     {overlay==='cart' && <Dialog type="drawer" label="Keranjang" close={clearOverlay}><Cart drawer close={clearOverlay}/><Toast text={toast}/></Dialog>}
-    {overlay==='menu' && <Dialog type="menu-panel" label="Menu" close={clearOverlay}><div className="dialog-title"><Link className="logo" to="/" onClick={clearOverlay}>MFSÉLA</Link><Close onClick={clearOverlay} focus/></div><nav>{[...nav,['Akun Saya','/akun']].map(([label,path])=><NavLink key={path} to={path} onClick={clearOverlay}>{label}</NavLink>)}</nav></Dialog>}
+    {overlay==='menu' && <Dialog type="menu-panel" label="Menu" close={clearOverlay}><div className="dialog-title"><Link className="logo" to={storefrontHome} onClick={clearOverlay}>MFSÉLA</Link><Close onClick={clearOverlay} focus/></div><nav>{[...nav,['Akun Saya','/akun']].map(([label,path])=><NavLink key={path} to={path} onClick={clearOverlay}>{label}</NavLink>)}</nav></Dialog>}
     {removal && <RemoveDialog item={removal} cancel={()=>setRemoval(null)} confirm={()=>{setCart(items=>items.filter(item=>!same(item,removal)));setRemoval(null)}}/>}
     {overlay!=='cart' && <Toast text={toast}/>}
   </Store.Provider>
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes><Route path="/admin/*" element={<Admin/>}/><Route path="*" element={<App/>}/></Routes></BrowserRouter>)
+createRoot(document.getElementById('root')!).render(<BrowserRouter><Routes>{adminPreview&&<Route path="/" element={<Navigate to="/admin" replace/>}/>}<Route path="/admin/*" element={<Admin/>}/><Route path="*" element={<App/>}/></Routes></BrowserRouter>)

@@ -24,6 +24,7 @@ await walk('dist');
 await mkdir('dist/server',{recursive:true});
 await build({
   entryPoints:['server/worker.mjs'],outfile:'dist/server/index.js',bundle:true,format:'esm',target:'es2022',minify:true,
+  define:{MFSELA_ADMIN_PREVIEW:JSON.stringify(process.env.VITE_MFSELA_ADMIN_PREVIEW==='true')},
   plugins:[{name:'mfsela-assets',setup(build){
     build.onResolve({filter:/^mfsela:assets$/},()=>({path:'assets',namespace:'mfsela'}));
     build.onLoad({filter:/.*/,namespace:'mfsela'},()=>({contents:'export const assets='+JSON.stringify(assets),loader:'js'}));

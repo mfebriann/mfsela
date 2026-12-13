@@ -35,6 +35,8 @@ const names = ['Senja','Embun','Laras','Rimba','Pendar','Sora','Discovery-Set','
 export const photo = (id: number) => '/Aset/' + String(id).padStart(2,'0') + '-' + names[id] + '.png'
 export const productPhoto = (p: Product) => p.images?.[0] ?? photo(p.i)
 export const slug = (p: Product) => p.slug ?? p.name.toLowerCase().replaceAll(' ','-')
+export const adminPreview = import.meta.env.VITE_MFSELA_ADMIN_PREVIEW === 'true'
+export const storefrontHome = adminPreview ? '/toko' : '/'
 export const productUrl = (p: Product) => '/produk/' + slug(p)
 export const number = (value: number) => value.toLocaleString('id-ID')
 export const money = (value: number) => 'Rp' + number(value)
