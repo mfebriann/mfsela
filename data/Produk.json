@@ -1,0 +1,336 @@
+[
+  {
+    "i": 0,
+    "name": "Senja",
+    "family": "Kayu",
+    "notes": "Cendana · Melati",
+    "a": "Bergamot",
+    "b": "Melati",
+    "c": "Cendana",
+    "mood": "Hangat dan lembut",
+    "time": "Malam",
+    "hours": "6–8",
+    "power": "Sedang",
+    "counts": [
+      450,
+      300,
+      120,
+      60,
+      70
+    ],
+    "art": 9,
+    "total": 1000,
+    "score": 4,
+    "sizes": [
+      "50 ml",
+      "10 ml"
+    ],
+    "prices": [
+      395000,
+      129000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Cendana terasa jelas setelah beberapa menit. Paling suka memakainya saat malam."
+      ],
+      [
+        "Nia",
+        5,
+        "Hangat dan lembut di kulit saya. Melati terasa saat aroma pembuka mulai reda."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  },
+  {
+    "i": 1,
+    "name": "Embun",
+    "family": "Segar",
+    "notes": "Bergamot · Teh hijau",
+    "a": "Bergamot",
+    "b": "Teh hijau",
+    "c": "Musk",
+    "mood": "Ringan dan sejuk",
+    "time": "Pagi",
+    "hours": "4–6",
+    "power": "Lembut",
+    "counts": [
+      360,
+      55,
+      10,
+      2,
+      1
+    ],
+    "art": 10,
+    "total": 428,
+    "score": 4.8014018691588785,
+    "sizes": [
+      "50 ml",
+      "10 ml"
+    ],
+    "prices": [
+      395000,
+      129000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Bergamot terasa jelas setelah beberapa menit. Paling suka memakainya saat pagi."
+      ],
+      [
+        "Nia",
+        5,
+        "Ringan dan sejuk di kulit saya. Teh hijau terasa saat aroma pembuka mulai reda."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  },
+  {
+    "i": 2,
+    "name": "Laras",
+    "family": "Floral",
+    "notes": "Mawar · Leci",
+    "a": "Leci",
+    "b": "Mawar",
+    "c": "Vanila",
+    "mood": "Manis dan cerah",
+    "time": "Siang",
+    "hours": "5–7",
+    "power": "Sedang",
+    "counts": [
+      220,
+      70,
+      16,
+      4,
+      2
+    ],
+    "art": 11,
+    "total": 312,
+    "score": 4.608974358974359,
+    "sizes": [
+      "50 ml",
+      "10 ml"
+    ],
+    "prices": [
+      395000,
+      129000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Mawar terasa jelas setelah beberapa menit. Paling suka memakainya saat siang."
+      ],
+      [
+        "Nia",
+        5,
+        "Manis dan cerah di kulit saya. Mawar terasa saat aroma pembuka mulai reda."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  },
+  {
+    "i": 3,
+    "name": "Rimba",
+    "family": "Kayu",
+    "notes": "Cedar · Pinus",
+    "a": "Pinus",
+    "b": "Cedar",
+    "c": "Nilam",
+    "mood": "Hijau dan dalam",
+    "time": "Malam",
+    "hours": "7–9",
+    "power": "Kuat",
+    "counts": [
+      172,
+      71,
+      17,
+      5,
+      2
+    ],
+    "art": 9,
+    "total": 267,
+    "score": 4.520599250936329,
+    "sizes": [
+      "50 ml",
+      "10 ml"
+    ],
+    "prices": [
+      395000,
+      129000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Cedar terasa jelas setelah beberapa menit. Paling suka memakainya saat malam."
+      ],
+      [
+        "Nia",
+        5,
+        "Hijau dan dalam di kulit saya. Cedar terasa saat aroma pembuka mulai reda."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  },
+  {
+    "i": 4,
+    "name": "Pendar",
+    "family": "Rempah",
+    "notes": "Neroli · Vanila",
+    "a": "Neroli",
+    "b": "Kayu manis",
+    "c": "Vanila",
+    "mood": "Hangat dan manis",
+    "time": "Sore",
+    "hours": "6–8",
+    "power": "Sedang",
+    "counts": [
+      275,
+      84,
+      22,
+      6,
+      2
+    ],
+    "art": 12,
+    "total": 389,
+    "score": 4.604113110539846,
+    "sizes": [
+      "50 ml",
+      "10 ml"
+    ],
+    "prices": [
+      395000,
+      129000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Neroli terasa jelas setelah beberapa menit. Paling suka memakainya saat sore."
+      ],
+      [
+        "Nia",
+        5,
+        "Hangat dan manis di kulit saya. Kayu manis terasa saat aroma pembuka mulai reda."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  },
+  {
+    "i": 5,
+    "name": "Sora",
+    "family": "Segar",
+    "notes": "Lavender · Sage",
+    "a": "Sage",
+    "b": "Lavender",
+    "c": "Musk",
+    "mood": "Bersih dan tenang",
+    "time": "Pagi",
+    "hours": "4–6",
+    "power": "Lembut",
+    "counts": [
+      275,
+      67,
+      12,
+      3,
+      1
+    ],
+    "art": 10,
+    "total": 358,
+    "score": 4.709497206703911,
+    "sizes": [
+      "50 ml",
+      "10 ml"
+    ],
+    "prices": [
+      395000,
+      129000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Lavender terasa jelas setelah beberapa menit. Paling suka memakainya saat pagi."
+      ],
+      [
+        "Nia",
+        5,
+        "Bersih dan tenang di kulit saya. Lavender terasa saat aroma pembuka mulai reda."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  },
+  {
+    "i": 6,
+    "name": "Discovery Set",
+    "family": "Sampel",
+    "notes": "Senja · Embun · Laras",
+    "a": "",
+    "b": "",
+    "c": "",
+    "mood": "Tiga karakter untuk dicoba",
+    "time": "",
+    "hours": "",
+    "power": "",
+    "counts": [
+      85,
+      12,
+      3,
+      0,
+      0
+    ],
+    "art": 6,
+    "total": 100,
+    "score": 4.82,
+    "sizes": [
+      "3 × 2 ml"
+    ],
+    "prices": [
+      89000
+    ],
+    "ulasan": [
+      [
+        "Rani",
+        4,
+        "Saya pakai satu sampel setiap hari. Senja jadi pilihan saya untuk malam."
+      ],
+      [
+        "Nia",
+        5,
+        "Tiga vialnya pas untuk dibawa bepergian."
+      ],
+      [
+        "Dian",
+        3,
+        "Saya suka wanginya, tetapi perlu menyemprot ulang setelah makan siang."
+      ]
+    ]
+  }
+]
