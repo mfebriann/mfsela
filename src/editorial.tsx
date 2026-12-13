@@ -5,6 +5,7 @@ import { useShop } from './store'
 import { Cards } from './catalog'
 import { Icon } from './ui'
 import { Spray } from './spray'
+import { revealOnScroll } from './scroll-reveal'
 
 const SLIDE_DELAY = 5000
 
@@ -110,17 +111,17 @@ export function Home({paused}:{paused:boolean}) {
   const senja=products.find(p=>p.i===0)
   return <>
     <Hero paused={paused}/>
-    <section className="wrap best" data-spray="left"><div className="section-title"><h2>Paling diminati</h2><Link className="under" to="/koleksi">Lihat semua →</Link></div><Cards products={products.slice(0,3)} featured/></section>
-    {discovery&&<section className="wrap split discovery" data-spray="right"><Link className="zoom" to={productUrl(discovery)}><img src={productPhoto(discovery)} alt="Discovery Set"/></Link><div><div className="eyebrow">03 AROMA　/　02 ML</div><h2>Discovery <em>Set</em></h2><p>Kenali Senja, Embun, dan Laras di kulitmu sendiri sebelum memilih botol penuh.</p><Link className="solid" to={productUrl(discovery)}>Coba tiga aroma · {money(discovery.prices[0])} →</Link></div></section>}
-    <section className="home-guide" data-spray="left"><div className="eyebrow">PANDUAN AROMA</div><h2>Aroma apa yang kamu sukai?</h2><Link className="under" to="/panduan-aroma">Temukan pilihanmu →</Link></section>
-    {senja?.ulasan[0]&&<section className="wrap quote" data-spray="right"><blockquote>“{senja.ulasan[0][2]}”</blockquote><p>Rani · Senja　<Link className="under" to={productUrl(senja)+'#ulasan'}>Baca ulasan</Link></p></section>}
-    <section className="wrap split home-story" data-spray="left"><div><h2>Dari tanah Jawa</h2><p>Melati di halaman, kayu yang hangat, dan udara setelah hujan.</p><Link className="under" to="/cerita-kami">Cerita Kami →</Link></div><img src={photo(8)} alt="Lanskap Jawa"/></section>
+    <section className="wrap best" data-spray="left"><div className="section-title" ref={revealOnScroll}><h2>Paling diminati</h2><Link className="under" to="/koleksi">Lihat semua →</Link></div><Cards products={products.slice(0,3)} featured/></section>
+    {discovery&&<section className="wrap split discovery" data-spray="right"><Link className="zoom" ref={revealOnScroll} to={productUrl(discovery)}><img src={productPhoto(discovery)} alt="Discovery Set"/></Link><div ref={revealOnScroll}><div className="eyebrow">03 AROMA　/　02 ML</div><h2>Discovery <em>Set</em></h2><p>Kenali Senja, Embun, dan Laras di kulitmu sendiri sebelum memilih botol penuh.</p><Link className="solid" to={productUrl(discovery)}>Coba tiga aroma · {money(discovery.prices[0])} →</Link></div></section>}
+    <section className="home-guide" data-spray="left"><div ref={revealOnScroll}><div className="eyebrow">PANDUAN AROMA</div><h2>Aroma apa yang kamu sukai?</h2><Link className="under" to="/panduan-aroma">Temukan pilihanmu →</Link></div></section>
+    {senja?.ulasan[0]&&<section className="wrap quote" data-spray="right"><div ref={revealOnScroll}><blockquote>“{senja.ulasan[0][2]}”</blockquote><p>Rani · Senja　<Link className="under" to={productUrl(senja)+'#ulasan'}>Baca ulasan</Link></p></div></section>}
+    <section className="wrap split home-story" data-spray="left"><div ref={revealOnScroll}><h2>Dari tanah Jawa</h2><p>Melati di halaman, kayu yang hangat, dan udara setelah hujan.</p><Link className="under" to="/cerita-kami">Cerita Kami →</Link></div><img ref={revealOnScroll} src={photo(8)} alt="Lanskap Jawa"/></section>
     <Spray paused={paused}/>
   </>
 }
 export function Guide() {
-  return <section className="wrap page guide"><h1>Panduan Aroma</h1><h3>Aroma apa yang kamu sukai?</h3><div className="aromas">{families.slice(1,5).map((name,i)=><Link key={name} to={'/koleksi?aroma='+name.toLowerCase()}><span className="zoom"><img src={photo(9+i)} alt=""/></span><h3>{name} →</h3></Link>)}</div></section>
+  return <section className="wrap page guide"><h1>Panduan Aroma</h1><h3>Aroma apa yang kamu sukai?</h3><div className="aromas">{families.slice(1,5).map((name,i)=><Link key={name} ref={revealOnScroll} to={'/koleksi?aroma='+name.toLowerCase()}><span className="zoom"><img src={photo(9+i)} alt=""/></span><h3>{name} →</h3></Link>)}</div></section>
 }
 export function Story() {
-  return <section className="wrap page split story"><div><h1>Cerita <em>Kami</em></h1><p>MFSÉLA lahir dari ingatan tentang sore di Jawa. Wangi melati dari halaman, kayu yang hangat, dan udara setelah hujan.</p><p>Dalam Senja, kami memadukan melati dan cendana agar hangatnya sore tinggal lebih lama.</p><Link className="under" to="/produk/senja">Jelajahi Senja →</Link></div><img src={photo(8)} alt="Lanskap Jawa"/></section>
+  return <section className="wrap page split story"><div><h1>Cerita <em>Kami</em></h1><p>MFSÉLA lahir dari ingatan tentang sore di Jawa. Wangi melati dari halaman, kayu yang hangat, dan udara setelah hujan.</p><p>Dalam Senja, kami memadukan melati dan cendana agar hangatnya sore tinggal lebih lama.</p><Link className="under" to="/produk/senja">Jelajahi Senja →</Link></div><img ref={revealOnScroll} src={photo(8)} alt="Lanskap Jawa"/></section>
 }
