@@ -65,7 +65,7 @@ export function AuthScreen({session,forgot,onSignIn}:{session:Session;forgot:boo
   const [verified,setVerified]=useState(false)
   useEffect(()=>setVerified(false),[forgot])
   const local=location.hostname==='localhost'||location.hostname==='127.0.0.1'
-  const [resetEmail,setResetEmail]=useState(session.email)
+  const [resetEmail,setResetEmail]=useState('')
   const [recovery,setRecovery]=useState('')
   function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -92,7 +92,7 @@ export function AuthScreen({session,forgot,onSignIn}:{session:Session;forgot:boo
       {session.setup&&!forgot&&<p className="ad-description">Akses pertama. Buat kata sandi admin minimal 12 karakter.</p>}
       {session.needsSiteSignIn?<a className="ad-primary ad-full" href={signInPath} target="_top">Masuk dengan ChatGPT</a>:
       <form onSubmit={submit} key={String(forgot)+'-'+String(verified)}>
-        {(!forgot||!verified)&&<Field type="email" label="Email" name="email" required defaultValue={session.email} autoComplete="username" placeholder="Masukkan email Anda"/>}
+        {(!forgot||!verified)&&<Field type="email" label="Email" name="email" required autoComplete="username" placeholder="Masukkan email Anda"/>}
         {forgot?(verified?<><Password label="Kata sandi baru" name="password" autoComplete="new-password"/><Password label="Konfirmasi kata sandi" name="confirmation" autoComplete="new-password"/></>:local&&<Password label="Kode pemulihan lokal" name="recovery" autoComplete="off"/>):
           <><Password label="Kata sandi" name="password" autoComplete={session.setup?'new-password':'current-password'}/>
             <div className="ad-auth-options"><label><input name="remember" type="checkbox"/> Ingat saya</label><Link to="/admin/lupa-kata-sandi">Lupa kata sandi?</Link></div></>}
