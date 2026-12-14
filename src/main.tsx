@@ -16,7 +16,7 @@ const nav = [['Koleksi','/koleksi'],['Cerita Kami','/cerita-kami'],['Panduan Aro
 const footer = [
   ['KOLEKSI',[['Semua parfum','/koleksi'],['Discovery Set','/produk/discovery-set'],['Panduan Aroma','/panduan-aroma']]],
   ['TENTANG',[['Cerita Kami','/cerita-kami'],['Hubungi Kami','/kontak']]],
-  ['BANTUAN',[['Pengiriman & retur','/bantuan'],['Privasi & ketentuan','/privasi'],['Uji tampilan','/koleksi?uji=memuat']]],
+  ['BANTUAN',[['Pengiriman & retur','/bantuan'],['Privasi & ketentuan','/privasi']]],
   ['AKUN',[['Profil','/akun'],['Wishlist','/wishlist'],['Keranjang','/keranjang']]]
 ] as const
 
@@ -131,7 +131,6 @@ function SiteHeader({children}: {children:ReactNode}) {
 type Overlay = 'search'|'cart'|'menu'|null
 function App() {
   const location = useLocation()
-  const navigate = useNavigate()
   const [products,setProducts] = useState<Product[]>([])
   const [settings,setSettings] = useState(defaultSettings)
   const [status,setStatus] = useState('pending')
@@ -144,14 +143,8 @@ function App() {
   const [toast,setToast] = useState('')
   const toastTimer = useRef(0)
   const catalogLoaded = useRef(false)
-  const runLoadingView = location.pathname==='/koleksi' && new URLSearchParams(location.search).get('uji')==='memuat'
   const scrollHomeRequest = location.pathname===storefrontHome && location.state?.scrollHome ? location.key : null
   const clearOverlay = () => setOverlay(null)
-  useEffect(()=>{
-    if(!runLoadingView) return
-    const id = window.setTimeout(()=>navigate('/koleksi',{replace:true}),1500)
-    return ()=>clearTimeout(id)
-  },[runLoadingView,navigate])
   useEffect(()=>{
     const controller = new AbortController()
     const delay = catalogLoaded.current ? undefined : window.setTimeout(()=>setStatus('loading'),750)
@@ -249,9 +242,9 @@ function App() {
       </div>
     </SiteHeader>
     <main>
-      {initialLoad&&!runLoadingView&&!(location.pathname==='/koleksi'&&status==='loading')?<div className="store-initial-load" role="status" aria-label="Memuat toko"/>:<Routes>
+      {initialLoad&&!(location.pathname==='/koleksi'&&status==='loading')?<div className="store-initial-load" role="status" aria-label="Memuat toko"/>:<Routes>
         <Route path={storefrontHome} element={<Home paused={overlay!==null || removal!==null}/>}/>
-        <Route path="/koleksi" element={<Catalog status={runLoadingView?'loading':status} retry={retryLoad}/>}/>
+        <Route path="/koleksi" element={<Catalog status={status} retry={retryLoad}/>}/>
         <Route path="/produk/:slug" element={<ProductRoute status={status}/>}/>
         <Route path="/panduan-aroma" element={<Guide/>}/>
         <Route path="/cerita-kami" element={<Story/>}/>
