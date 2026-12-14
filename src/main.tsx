@@ -143,7 +143,8 @@ function App() {
   const [toast,setToast] = useState('')
   const toastTimer = useRef(0)
   const catalogLoaded = useRef(false)
-  const scrollHomeRequest = location.pathname===storefrontHome && location.state?.scrollHome ? location.key : null
+  const home=location.pathname===storefrontHome || location.pathname==='/toko'
+  const scrollHomeRequest = home && location.state?.scrollHome ? location.key : null
   const clearOverlay = () => setOverlay(null)
   useEffect(()=>{
     const controller = new AbortController()
@@ -225,8 +226,8 @@ function App() {
   }
   const subtotal=cart.reduce((sum,row)=>sum+(products.find(p=>p.i===row.id)?.prices[row.size]??0)*row.qty,0)
   const count=cart.reduce((sum,item)=>sum+item.qty,0)
-  const home=location.pathname===storefrontHome
   const retryLoad=()=>setRetry(n=>n+1)
+  const homePage=<Home paused={overlay!==null || removal!==null}/>
   return <Store.Provider value={{products,settings,reload:retryLoad,wishlist,cart,subtotal,toggle:id=>setWishlist(before=>before.includes(id)?before.filter(value=>value!==id):[...before,id]),add,quantity,remove:setRemoval,finish,notify}}>
     <SiteHeader>{settings.showAnnouncement&&settings.announcement&&<Link className="announcement" to="/bantuan">{settings.announcement}　 →</Link>}
       <div className="navbar">
@@ -243,7 +244,8 @@ function App() {
     </SiteHeader>
     <main>
       {initialLoad&&!(location.pathname==='/koleksi'&&status==='loading')?<div className="store-initial-load" role="status" aria-label="Memuat toko"/>:<Routes>
-        <Route path={storefrontHome} element={<Home paused={overlay!==null || removal!==null}/>}/>
+        <Route path={storefrontHome} element={homePage}/>
+        {!adminPreview&&<Route path="/toko" element={homePage}/>}
         <Route path="/koleksi" element={<Catalog status={status} retry={retryLoad}/>}/>
         <Route path="/produk/:slug" element={<ProductRoute status={status}/>}/>
         <Route path="/panduan-aroma" element={<Guide/>}/>

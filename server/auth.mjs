@@ -33,9 +33,11 @@ export function adminProfile(admin) {
   const {name,email,phone,avatar}=admin;
   return {name,email,phone,avatar,role:'Administrator'};
 }
-export async function authentication(req, data, local, now) {
+export async function authentication(req, data, local, now, bootstrapEmail='') {
   const visitor=platform(req,local);
-  const owner=Boolean(visitor&&(!data.admin||visitor.id===data.admin.owner));
+  const allowedEmail=bootstrapEmail.trim().toLowerCase();
+  const mayEnroll=Boolean(local||(allowedEmail&&visitor?.email.toLowerCase()===allowedEmail));
+  const owner=Boolean(visitor&&(data.admin?visitor.id===data.admin.owner:mayEnroll));
   const token=owner?tokenFrom(req):null;
   const hash=token?await digest(token):null;
   const active=Boolean(hash&&data.sessions.some(session=>session.hash===hash&&session.expires>now));

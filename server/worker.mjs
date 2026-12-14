@@ -13,8 +13,8 @@ export default {
     const asset=assets[url.pathname]??(!url.pathname.split('/').pop().includes('.')?assets['/index.html']:null);
     if(!asset) return new Response('Not found',{status:404});
     const [contentType,payload,cache]=asset;
-    return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(payload),byte=>byte.charCodeAt(0)),{
-      headers:{'Content-Type':contentType,'Cache-Control':cache,'X-Content-Type-Options':'nosniff'},
-    });
+    const headers={'Content-Type':contentType,'Cache-Control':cache,'X-Content-Type-Options':'nosniff'};
+    if(url.pathname==='/admin'||url.pathname.startsWith('/admin/')) headers['X-Robots-Tag']='noindex';
+    return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(payload),byte=>byte.charCodeAt(0)),{headers});
   },
 };

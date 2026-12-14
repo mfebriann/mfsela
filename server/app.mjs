@@ -127,7 +127,7 @@ export async function handle(request,env,local=null) {
     }
     if(!path.startsWith('/api/admin/')) return json({message:'Halaman tidak ditemukan.'},404);
     const data=await store.get();
-    const auth=await authentication(request,data,local,now);
+    const auth=await authentication(request,data,local,now,env.MFSELA_ADMIN_BOOTSTRAP_EMAIL);
     if(path==='/api/admin/session'&&method==='GET') return json(sessionInfo(data,auth));
     if(path==='/api/admin/sign-in'&&method==='POST') {
       return json({ok:true},200,{'Set-Cookie':await signIn(store,request,url,data,auth,await parse(request),local,now)});
