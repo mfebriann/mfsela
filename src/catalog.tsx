@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { StoreImage } from './store-image'
 import { Link, useSearchParams } from 'react-router-dom'
 import { families, money, number, photo, productPhoto, productUrl, rating, shipping, totalReviews, ratingText, soldOut, type Product } from './model'
 import { useShop } from './store'
@@ -17,7 +18,7 @@ export function Heart({ p }: {p:Product}) {
 export function Cards({ products, featured=false, buy=false }: {products:Product[]; featured?:boolean; buy?:boolean}) {
   const {add} = useShop()
   return <div className={'cards' + (featured ? ' featured' : '')}>{products.map(p=><article className="card" key={p.i} ref={revealOnScroll}>
-    <div className="card-image"><Link className="zoom" to={productUrl(p)} aria-label={p.name}><img src={productPhoto(p)} alt={p.name}/></Link><Heart p={p}/></div>
+    <div className="card-image"><Link className="zoom" to={productUrl(p)} aria-label={p.name}><StoreImage src={productPhoto(p)} alt={p.name}/></Link><Heart p={p}/></div>
     <h3><Link to={productUrl(p)}>{p.name}</Link></h3><p>{p.notes}</p><p className="card-rating"><Rating p={p}/></p><p className="card-price">{money(p.prices[0])} · {p.sizes[0]}</p>
     {buy && <button className="solid" disabled={soldOut(p,0)} onClick={()=>add(p,0)}>{soldOut(p,0)?'Stok habis':'Tambah ke Keranjang'}</button>}
   </article>)}</div>
@@ -82,8 +83,8 @@ export function Detail({p, initialSize}: {p:Product;initialSize:number}) {
   return <div className="wrap page detail">
     <Link className="under back" to="/koleksi">← Koleksi</Link>
     <div className="split detail-columns">
-      <div><div className="detail-photo zoom"><img src={photos[gallery]??photos[0]} alt={p.name}/></div>
-      <div className="thumbs">{photos.map((id,i)=><button key={id} aria-pressed={gallery===i} aria-label={'Foto '+(i+1)+' '+p.name} onClick={()=>setGallery(i)}><img src={id} alt=""/></button>)}</div></div>
+      <div><div className="detail-photo zoom"><StoreImage src={photos[gallery]??photos[0]} alt={p.name}/></div>
+      <div className="thumbs">{photos.map((id,i)=><button key={id} aria-pressed={gallery===i} aria-label={'Foto '+(i+1)+' '+p.name} onClick={()=>setGallery(i)}><StoreImage src={id} alt=""/></button>)}</div></div>
       <section><p className="eyebrow">{(p.category??'Eau de Parfum').toUpperCase()} · {p.family.toUpperCase()}</p><div className="title-heart"><h1>{p.name}</h1><Heart p={p}/></div>
         <a className="under detail-rating" href="#ulasan"><Rating p={p}/></a>
         <p className="description">{text}</p><div className="serif price">{money(p.prices[size])}</div>

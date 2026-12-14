@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { StoreImage } from './store-image'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { money, productPhoto, productUrl, regularShipping, type Item } from './model'
@@ -24,7 +25,7 @@ export function Rows({summary=false}: {summary?:boolean}) {
     </article>
     const size = p.sizes[item.size]
     return <article className="cart-row" key={item.id+':'+item.size}>
-      <Link to={productUrl(p)} tabIndex={summary?-1:undefined}><img src={productPhoto(p)} alt={p.name}/></Link>
+      <Link to={productUrl(p)} tabIndex={summary?-1:undefined}><StoreImage src={productPhoto(p)} alt={p.name}/></Link>
       <div><strong>{p.name}</strong><div>{size}{summary?' × '+item.qty:''}</div>
         {!summary && <div className="quantity">
           <button aria-label={'Kurangi '+p.name+' '+size} onClick={()=>quantity(item,-1)}>−</button><span>{item.qty}</span><button aria-label={'Tambah '+p.name+' '+size} onClick={()=>quantity(item,1)}>+</button><button className="under" aria-label={'Hapus '+p.name+' '+size} onClick={()=>remove(item)}>Hapus</button>
@@ -134,6 +135,7 @@ export function Payment() {
   const {state} = useLocation()
   const navigate = useNavigate()
   const confirmed = useRef(false)
+  const [qrUnavailable,setQrUnavailable] = useState(false)
   const [statusError,setStatusError]=useState('')
   const [checking,setChecking]=useState(false)
   const payment = state as DemoPayment | null
@@ -161,7 +163,8 @@ export function Payment() {
     <div className="payment-card">
       <p className="eyebrow">SIMULASI PEMBAYARAN</p>
       <div className="payment-amount"><span>Total pembayaran</span><strong className="serif">{money(total)}</strong></div>
-      <img className="payment-qr" src="/qris-simulasi.png" alt="Kode QR contoh yang tidak dapat digunakan untuk membayar" width={180} height={180}/>
+      {qrUnavailable?<p className="payment-qr payment-qr-fallback" role="status">Kode QR simulasi tidak tersedia.</p>:
+      <img className="payment-qr" src="/qris-simulasi.png" alt="Kode QR contoh yang tidak dapat digunakan untuk membayar" width={180} height={180} onError={()=>setQrUnavailable(true)}/>}
       <p className="payment-status">Menunggu pembayaran</p>
       <p>Kode QR ini hanya untuk simulasi. Untuk menyelesaikan demo, tekan tombol di bawah.</p>
       {statusError&&<p className="promo-result invalid" role="alert">{statusError} <Link className="under" to="/checkout">Kembali ke checkout</Link></p>}

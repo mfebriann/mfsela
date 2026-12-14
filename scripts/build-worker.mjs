@@ -4,7 +4,7 @@ import { build } from 'esbuild';
 import sharp from 'sharp';
 
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
-  '.json':'application/json','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.png':'image/png'};
+  '.json':'application/json','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4'};
 const assets={};
 async function walk(path) {
   for(const entry of await readdir(path,{withFileTypes:true})) {

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { StoreImage } from './store-image'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Admin } from './admin'
@@ -46,7 +47,7 @@ function Search({close}: {close:()=>void}) {
       <div aria-live="polite">
         {!term && results.length > 0 && <h4 className="search-recommendations">Rekomendasi</h4>}
         {results.map(p=><Link className="search-result" to={productUrl(p)} key={p.i} onClick={close}>
-          <img src={productPhoto(p)} alt=""/><div>{p.name}<small>{p.notes}</small></div><span>{money(p.prices[0])}</span>
+          <StoreImage src={productPhoto(p)} alt=""/><div>{p.name}<small>{p.notes}</small></div><span>{money(p.prices[0])}</span>
         </Link>)}
         {term && results.length === 0 && <Message title="Aroma belum ditemukan">Coba nama bahan atau kata yang lebih singkat.</Message>}
       </div>
